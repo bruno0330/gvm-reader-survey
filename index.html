@@ -156,7 +156,7 @@ const Q = {
   G3:{t:'text',n:'其他建議'}
 };
 const SEGS = ['自費訂戶','公司或贈閱訂戶','曾訂戶','會員','其他讀者'];
-const SRC_LABEL = {edm_subscriber:'訂戶 EDM',edm_member:'會員 EDM',newsletter:'電子報',line:'LINE',sms:'簡訊',web:'官網',esg_vip:'共好圈貴賓','':'未帶來源'};
+const SRC_LABEL = {edm_subscriber:'訂戶 EDM',edm_member:'會員 EDM',newsletter:'電子報',line:'LINE',sms:'簡訊',web:'官網',esg_vip:'共好圈貴賓'};
 
 /* ================= 解析試算表 ================= */
 function parseSheet(values){
@@ -281,7 +281,7 @@ $('segPills').onclick = e => { if(e.target.dataset.s===undefined) return; SEG = 
 function fillSelect(id, label, opts){ const cur=$(id).value; $(id).innerHTML = `<option value="">${label}：全部</option>` + opts.map(o=>`<option value="${esc(o)}">${label}：${esc(o)}</option>`).join(''); if(opts.includes(cur)) $(id).value=cur; }
 fillSelect('fAge','年齡',Q.F2.o); fillSelect('fRole','職位',Q.F5.o);
 ['fAge','fRole','fSrc'].forEach(id=>$(id).addEventListener('change',render));
-const srcName = r => SRC_LABEL[r.src] || r.src || '未帶來源';
+const srcName = r => (r.src && SRC_LABEL[r.src]) || '未帶來源'; // 非七個追蹤值（空白、手打「無」、Email 等）一律歸未帶來源，不顯示原始內容
 function baseRows(){ const a=$('fAge').value, ro=$('fRole').value, sr=$('fSrc').value;
   return DATA.filter(r=>r.seg && (!a||r.F2===a) && (!ro||r.F5===ro) && (!sr||srcName(r)===sr)); }
 const segRows = (rows, s) => rows.filter(r=>r.seg===s);
@@ -461,7 +461,8 @@ function render(){
 /* ================= 資料載入 ================= */
 function setData(rows, mode){
   DATA = rows.map(r=>({...r, seg:segOf(r)})); MODE=mode; LAST=new Date();
-  fillSelect('fSrc','管道',[...new Set(DATA.map(srcName))]);
+  const SRC_ORDER=['會員 EDM','訂戶 EDM','LINE','電子報','簡訊','官網','共好圈貴賓','未帶來源']; const have=new Set(DATA.map(srcName));
+  fillSelect('fSrc','管道',SRC_ORDER.filter(x=>have.has(x)));
   $('status').textContent = mode==='live'?'● 即時資料':'● 模擬資料'; $('status').className='chip '+(mode==='live'?'live':'demo');
   $('notice').hidden = mode==='live';
   $('notice').innerHTML = '目前顯示的是<b>模擬資料</b>（620 筆），僅供確認版面。按右上角「登入 Google 載入即時資料」即可切換。';
