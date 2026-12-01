@@ -156,7 +156,7 @@ const Q = {
   G3:{t:'text',n:'其他建議'}
 };
 const SEGS = ['自費訂戶','公司或贈閱訂戶','曾訂戶','會員','其他讀者'];
-const SRC_LABEL = {edm_subscriber:'訂戶 EDM',edm_member:'會員 EDM',newsletter:'電子報',line:'LINE',sms:'簡訊',web:'官網','':'未帶來源'};
+const SRC_LABEL = {edm_subscriber:'訂戶 EDM',edm_member:'會員 EDM',newsletter:'電子報',line:'LINE',sms:'簡訊',web:'官網',esg_vip:'共好圈貴賓','':'未帶來源'};
 
 /* ================= 解析試算表 ================= */
 function parseSheet(values){
@@ -191,6 +191,7 @@ function parseSheet(values){
   return out;
 }
 function segOf(r){
+  if (r.src==='esg_vip') return r.S4==='自己付費' ? '自費訂戶' : '公司或贈閱訂戶'; // ESG遠見共好圈貴賓：自填自費者尊重其答案，其餘歸贈閱
   if (r.S1==='目前是遠見訂戶') return r.S4==='自己付費' ? '自費訂戶' : '公司或贈閱訂戶';
   if (r.S1==='以前訂過，目前沒有訂閱') return '曾訂戶';
   if (r.S1==='遠見官網或線上讀會員，從未訂閱') return '會員';
